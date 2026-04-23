@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Rebalanceador de Carteira - Equipe de Investimentos</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #0b2b3b 0%, #1a4a5f 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            transition: all 0.2s;
+        }
+        h1 {
+            margin: 0 0 8px 0;
+            color: #0b2b3b;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .sub {
+            color: #5f6c7a;
+            margin-bottom: 20px;
+            border-left: 4px solid #2c7da0;
+            padding-left: 15px;
+        }
+        .perfil-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        .perfil-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 14px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            border: 2px solid #cbd5e1;
+            background: #f8fafc;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #1e293b;
+        }
+        .perfil-btn.active {
+            background: #0b2b3b;
+            border-color: #0b2b3b;
+            color: white;
+            box-shadow: 0 4px 12px rgba(11,43,59,0.3);
+        }
+        .perfil-btn:hover:not(.active) {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        .grid-2cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        @media (max-width: 850px) {
+            .grid-2cols {
+                grid-template-columns: 1fr;
+            }
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            font-weight: 600;
+            color: #1e4663;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+        .classe-input {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f1f5f9;
+            padding: 10px 15px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+        .classe-nome {
+            width: 170px;
+            font-weight: 500;
+            color: #0f172a;
+        }
+        .classe-valor {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            text-align: right;
+            background: white;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 3px rgba(44,125,160,0.1);
+        }
+        .percent-symbol {
+            color: #475569;
+            font-weight: bold;
+            width: 28px;
+        }
+        .total-aviso {
+            margin-top: 20px;
+            padding: 12px;
+            background: #fef9e3;
+            border-radius: 16px;
+            text-align: center;
+            font-weight: bold;
+            color: #b45309;
+        }
+        .total-ok {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+        button.analisar {
+            width: 100%;
+            margin-top: 20px;
+            padding: 16px;
+            background: #0b2b3b;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        button.analisar:hover {
+            background: #1a4a5f;
+            transform: scale(1.01);
+        }
+        .resultado-card {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 15px;
+            margin-top: 20px;
+            border-left: 6px solid #0b2b3b;
+        }
+        .resultado-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .resultado-item:last-child {
+            border-bottom: none;
+        }
+        .classe-final {
+            font-weight: 600;
+            min-width: 170px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .manter { background: #d1fae5; color: #065f46; }
+        .alocar { background: #fee2e2; color: #b91c1c; }
+        .retirar { background: #ffedd5; color: #9a3412; }
+        .seta { font-size: 18px; margin: 0 6px; }
+        .legenda {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        hr {
+            margin: 20px 0;
+            border-color: #e2e8f0;
+        }
+        .footer {
+            text-align: center;
+            color: #cbd5e1;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h1>📊 Rebalanceador de Carteira</h1>
+        <div class="sub">Compare a alocação atual do cliente com a carteira recomendada por perfil (Conservador / Moderado / Agressivo)</div>
+        
+        <div class="perfil-buttons">
+            <button class="perfil-btn" data-perfil="Conservador">🛡️ Conservador</button>
+            <button class="perfil-btn" data-perfil="Moderado">⚖️ Moderado</button>
+            <button class="perfil-btn" data-perfil="Agressivo">🚀 Agressivo</button>
+        </div>
+        
+        <div class="grid-2cols">
+            <!-- Coluna esquerda: Alocação atual do cliente -->
+            <div>
+                <h3 style="margin-top:0;">📌 Alocação ATUAL do cliente (%)</h3>
+                <div id="inputs-alocacao"></div>
+                <div id="total-atual-msg" class="total-aviso">🔴 Total: 0% (deve ser 100%)</div>
+            </div>
+            
+            <!-- Coluna direita: Recomendada e resultado -->
+            <div>
+                <h3 style="margin-top:0;">📈 Carteira Recomendada</h3>
+                <div id="recomendada-tabela" style="background:#f1f5f9; border-radius:16px; padding:12px;"></div>
+                
+                <button class="analisar" id="btnAnalisar">🔍 ANALISAR REBALANCEAMENTO</button>
+                
+                <div id="resultado-area" style="margin-top:20px;">
+                    <div class="resultado-card">
+                        <strong>📋 Recomendações para o cliente:</strong>
+                        <div id="lista-recomendacoes" style="margin-top:12px;">
+                            <span style="color:#777;">Clique em "Analisar" após preencher os percentuais atuais.</span>
+                        </div>
+                        <div class="legenda">
+                            <span><span class="badge manter">✅ Manter</span> dentro do alvo</span>
+                            <span><span class="badge alocar">🔼 Alocar +</span> abaixo do recomendado</span>
+                            <span><span class="badge retirar">🔽 Retirar / Vender</span> acima do recomendado</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        📌 Indicado para a equipe de investimentos | Inserir percentuais EXATOS por classe | Total deve somar 100%
+    </div>
+</div>
+
+<script>
+    // ========================
+    // CARTEIRA RECOMENDADA (com base na imagem enviada)
+    // ========================
+    const carteiraRecomendada = {
+        Conservador: {
+            "Renda Fixa Pós": 85.0,
+            "Renda Fixa Pré": 15.0,
+            "Renda Fixa Inflação": 0.0,
+            "Multiestratégia": 0.0,
+            "Renda Variável": 0.0,
+            "Renda Fixa Global": 0.0,
+            "Renda Variável Global": 0.0,
+            "Alternativo": 0.0
+        },
+        Moderado: {
+            "Renda Fixa Pós": 54.0,
+            "Renda Fixa Pré": 13.0,
+            "Renda Fixa Inflação": 20.0,
+            "Multiestratégia": 5.0,
+            "Renda Variável": 4.0,
+            "Renda Fixa Global": 0.0,
+            "Renda Variável Global": 4.0,
+            "Alternativo": 0.0
+        },
+        Agressivo: {
+            "Renda Fixa Pós": 44.0,
+            "Renda Fixa Pré": 15.0,
+            "Renda Fixa Inflação": 24.0,
+            "Multiestratégia": 5.0,
+            "Renda Variável": 6.0,
+            "Renda Fixa Global": 0.0,
+            "Renda Variável Global": 6.0,
+            "Alternativo": 0.0
+        }
+    };
+    
+    // Lista de classes (ordem fixa para exibição)
+    const classes = [
+        "Renda Fixa Pós",
+        "Renda Fixa Pré",
+        "Renda Fixa Inflação",
+        "Multiestratégia",
+        "Renda Variável",
+        "Renda Fixa Global",
+        "Renda Variável Global",
+        "Alternativo"
+    ];
+    
+    let perfilAtual = "Moderado";  // perfil padrão
+    let inputsAtuais = {};           // guarda referências dos inputs
+    
+    // ========== Renderiza campos de alocação atual ==========
+    function renderInputsAlocacao() {
+        const container = document.getElementById("inputs-alocacao");
+        container.innerHTML = "";
+        classes.forEach(classe => {
+            const div = document.createElement("div");
+            div.className = "classe-input";
+            div.innerHTML = `
+                <div class="classe-nome">${classe}</div>
+                <div class="classe-valor">
+                    <input type="number" step="any" class="input-percent" data-classe="${classe}" placeholder="0" value="0">
+                    <span class="percent-symbol">%</span>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+        
+        // reconectar referências e event listeners para atualizar total automaticamente
+        classes.forEach(classe => {
+            const input = document.querySelector(`.input-percent[data-classe="${classe}"]`);
+            if (input) {
+                inputsAtuais[classe] = input;
+                input.addEventListener("input", () => atualizarTotalAtual());
+            }
+        });
+        atualizarTotalAtual();
+    }
+    
+    // Calcula e exibe total da coluna atual
+    function atualizarTotalAtual() {
+        let total = 0;
+        classes.forEach(classe => {
+            let val = parseFloat(inputsAtuais[classe]?.value);
+            if (isNaN(val)) val = 0;
+            total += val;
+        });
+        const totalDiv = document.getElementById("total-atual-msg");
+        total = Math.round(total * 100) / 100;
+        if (Math.abs(total - 100) < 0.01) {
+            totalDiv.innerHTML = `✅ Total: ${total}% (OK - soma 100%)`;
+            totalDiv.className = "total-aviso total-ok";
+        } else {
+            totalDiv.innerHTML = `⚠️ Total: ${total}% → Deve ser exatamente 100% (diferença de ${(total-100).toFixed(2)}%)`;
+            totalDiv.className = "total-aviso";
+        }
+    }
+    
+    // Renderiza a tabela da carteira recomendada conforme perfil selecionado
+    function renderRecomendada() {
+        const container = document.getElementById("recomendada-tabela");
+        const rec = carteiraRecomendada[perfilAtual];
+        if (!rec) return;
+        
+        let html = `<table style="width:100%; border-collapse:collapse; font-size:14px;">
+                        <thead><tr style="background:#e2e8f0;"><th style="text-align:left; padding:8px;">Classe</th><th style="padding:8px;">% Alvo</th></tr></thead><tbody>`;
+        classes.forEach(classe => {
+            let percentual = rec[classe] !== undefined ? rec[classe] : 0;
+            html += `<tr style="border-bottom:1px solid #cbd5e1;">
+                        <td style="padding:8px;">${classe}</td>
+                        <td style="text-align:center; padding:8px; font-weight:bold;">${percentual.toFixed(1)}%</td>
+                     </tr>`;
+        });
+        html += `</tbody></table><div style="margin-top:12px; font-size:13px; background:#e6f7ff; padding:8px; border-radius:12px;">
+                    🎯 Perfil <strong>${perfilAtual}</strong> - Rebalanceamento deve buscar exatamente os percentuais acima.
+                </div>`;
+        container.innerHTML = html;
+    }
+    
+    // Análise principal - sem tolerância, exatamente igual ao percentual recomendado
+    function executarAnalise() {
+        // Coletar alocação atual do cliente
+        let alocacaoAtual = {};
+        let totalAtual = 0;
+        classes.forEach(classe => {
+            let val = parseFloat(inputsAtuais[classe]?.value);
+            if (isNaN(val)) val = 0;
+            alocacaoAtual[classe] = val;
+            totalAtual += val;
+        });
+        
+        // Verificar se total é exatamente 100% (com margem de erro de 0.01% por arredondamento)
+        if (Math.abs(totalAtual - 100) > 0.05) {
+            const listaDiv = document.getElementById("lista-recomendacoes");
+            listaDiv.innerHTML = `<div style="background:#ffdddd; padding:15px; border-radius:16px; color:#b91c1c; font-weight:bold;">
+                ❌ ATENÇÃO: O total da alocação atual é ${totalAtual.toFixed(2)}%. Deve ser exatamente 100% para comparação correta.
+            </div>`;
+            return;
+        }
+        
+        const alvo = carteiraRecomendada[perfilAtual];
+        if (!alvo) return;
+        
+        let recomendacoes = [];
+        
+        classes.forEach(classe => {
+            const atual = alocacaoAtual[classe] || 0;
+            const recomendado = alvo[classe] !== undefined ? alvo[classe] : 0;
+            const diferenca = atual - recomendado;
+            const absDiff = Math.abs(diferenca);
+            
+            // Sem tolerância: qualquer desvio (mesmo 0.01%) já indica ação, 
+            // mas por questão prática, se for extremamente pequeno (< 0.005%) podemos considerar "Manter".
+            let status = "";
+            let acao = "";
+            let cor = "";
+            
+            if (absDiff < 0.005) {
+                status = "manter";
+                acao = "✅ Manter";
+                cor = "#065f46";
+            } else if (diferenca > 0) {
+                status = "retirar";
+                acao = `🔽 Retirar / Vender ${Math.abs(diferenca).toFixed(2)}%`;
+                cor = "#9a3412";
+            } else {
+                status = "alocar";
+                acao = `🔼 Alocar + ${Math.abs(diferenca).toFixed(2)}%`;
+                cor = "#b91c1c";
+            }
+            
+            recomendacoes.push({
+                classe,
+                atual: atual,
+                alvo: recomendado,
+                diferenca: diferenca,
+                acao: acao,
+                status: status,
+                cor: cor
+            });
+        });
+        
+        // Exibir resultados
+        const listaDiv = document.getElementById("lista-recomendacoes");
+        if (recomendacoes.length === 0) {
+            listaDiv.innerHTML = "<div>Nenhuma classe encontrada.</div>";
+            return;
+        }
+        
+        listaDiv.innerHTML = "";
+        recomendacoes.forEach(rec => {
+            const div = document.createElement("div");
+            div.className = "resultado-item";
+            let badgeClass = "";
+            if (rec.status === "manter") badgeClass = "manter";
+            else if (rec.status === "alocar") badgeClass = "alocar";
+            else badgeClass = "retirar";
+            
+            div.innerHTML = `
+                <div class="classe-final">${rec.classe}</div>
+                <div style="display:flex; gap:15px; align-items:center; flex-wrap:wrap;">
+                    <span style="font-size:13px;">Atual: ${rec.atual.toFixed(2)}% | Alvo: ${rec.alvo.toFixed(2)}%</span>
+                    <span class="badge ${badgeClass}">${rec.acao}</span>
+                </div>
+            `;
+            listaDiv.appendChild(div);
+        });
+        
+        // Adicionar sumário rápido
+        const sumario = document.createElement("div");
+        sumario.style.marginTop = "16px";
+        sumario.style.padding = "12px";
+        sumario.style.background = "#e6f7ff";
+        sumario.style.borderRadius = "16px";
+        sumario.style.fontSize = "14px";
+        sumario.innerHTML = `📌 Perfil ${perfilAtual} · Para atingir a carteira ideal, siga as ações de Alocar (+) ou Retirar (-) acima. Não há tolerância.`;
+        listaDiv.appendChild(sumario);
+    }
+    
+    // Trocar perfil ativo e atualizar interface
+    function setPerfil(perfil) {
+        perfilAtual = perfil;
+        // atualizar estilo dos botões
+        document.querySelectorAll(".perfil-btn").forEach(btn => {
+            if (btn.getAttribute("data-perfil") === perfil) {
+                btn.classList.add("active");
+            } else {
+                btn.classList.remove("active");
+            }
+        });
+        renderRecomendada();
+        // se já tiver valores nos inputs, podemos manter, mas re-executar análise automaticamente? 
+        // melhor apenas atualizar a tabela recomendada e o usuário clica em analisar depois.
+        // Limpar resultado opcional para nao induzir erro.
+        document.getElementById("lista-recomendacoes").innerHTML = `<span style="color:#777;">Clique em "Analisar" após conferir os percentuais atuais.</span>`;
+    }
+    
+    // Inicialização
+    function init() {
+        renderInputsAlocacao();
+        setPerfil("Moderado"); // padrão inicial
+        
+        document.getElementById("btnAnalisar").addEventListener("click", () => {
+            executarAnalise();
+        });
+        
+        // Adicionar listeners nos botões de perfil
+        document.querySelectorAll(".perfil-btn").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const perfil = btn.getAttribute("data-perfil");
+                setPerfil(perfil);
+            });
+        });
+    }
+    
+    init();
+</script>
+</body>
+</html>
